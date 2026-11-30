@@ -7,3 +7,6 @@ Kahoot-style live quiz driven by an Excel file.
 3. Everyone joins with a name + the password, answers on their phones, and sees instant feedback and a leaderboard.
 
 Keep the host page open during the quiz. Uses the free ntfy.sh relay (about 250 messages per day per IP).
+
+## Daily host activation
+The host page asks for a daily activation code (changes every day, Cairo time). Players never need it.
