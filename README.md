@@ -10,3 +10,5 @@ Keep the host page open during the quiz. Uses the free ntfy.sh relay (about 250 
 
 ## Daily host activation
 The host page asks for a daily activation code (changes every day, Cairo time). Players never need it.
+
+Admin: the gate screen has an "Admin" link (sign-in required) to view/copy the activation code for any day.
