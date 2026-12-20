@@ -275,7 +275,7 @@ else if(v==='restart')h=prog(5)+'<h1>'+t('rs')+'</h1><div class="card"><ol><li>'
 else if(v==='result')h=resultView();
 else if(v==='rset'&&!APP){h='<h1>'+t('rTab')+'</h1>'+(st.routerInfo&&DEMO?devicesHtml(st.routerInfo):'<div class="card"><b>'+t('rWebTitle')+'</b><p>'+t('rWebBody')+'</p></div>')+B(t('over'),'home')}
 else if(v==='rset'){var R2=st.routerInfo;h='<h1>'+t('rset')+'</h1>'+(st.msg&&!st.wcSteps?'<div class="ban n">'+esc(st.msg)+'</div>':'')+wcStepsHtml();
- if(!st.rdisc)h+='<div class="spin"></div>';else if(st.rdisc.mode==='universal'&&!R2)h+='<div class="card"><p>'+t('uniTxt')+'</p></div>'+B(t('uniBtn'),'nuni2',1);else if(st.rdisc.mode!=='direct'&&!R2)h+='<div class="card"><p>'+t('rManual')+'</p></div>'+B(t('rOpenNative'),'nopen',1);
+ if(!st.rdisc)h+='<div class="spin"></div>';else if(st.rdisc.mode==='universal'&&!R2)h+='<div class="card"><p>'+t('uniTxt')+'</p></div>'+B(t('uniBtn'),'nuni2',1)+(st.rdisc.canChangeWifi?B(t('wifiCh'),'wifich'):'');else if(st.rdisc.mode!=='direct'&&!R2)h+='<div class="card"><p>'+t('rManual')+'</p></div>'+B(t('rOpenNative'),'nopen',1)+(st.rdisc.canChangeWifi?B(t('wifiCh'),'wifich'):'');
  else if(!R2&&st.rdisc.mode==='direct')h+=(st.login?loginPanel('nlogin2'):B(t('rSign'),'nlogin2',1));
  else if(R2){h+=routerDash(R2)+devicesHtml(R2)+(st.rdisc.mode==='direct'?B(t('refresh'),'rrefresh'):B(t('refresh'),'nuni2'))+(st.rdisc.canChangeWifi?B(t('wifiCh'),'wifich',1):'')}
  if(st.rdisc&&st.rdisc.saved)h+=B(t('forget'),'forget');h+=B(t('over'),'home')}
