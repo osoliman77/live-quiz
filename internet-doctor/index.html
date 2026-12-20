@@ -42,6 +42,7 @@ function sget(k,d){try{var v=S&&S.getItem(k);return v==null?d:v}catch(e){return 
 function sset(k,v){try{S&&S.setItem(k,v)}catch(e){}}
 var ar=sget('idr_lang','en')==='ar',DEMO=true,SIT='auto';
 var APP=false;try{APP=!!(window.IDNative&&IDNative.isApp())}catch(e){}
+var EXT=false;try{EXT=!!(window.IDNative&&IDNative.kind&&IDNative.kind()==='extension')}catch(e){}
 if(APP)DEMO=false;else if(!/claude\.ai|claudeusercontent|claude\.site/.test(location.hostname))DEMO=false;
 var _cb={},_n=0;window.__idCb=function(id,v){var f=_cb[id];delete _cb[id];if(f)f(v)};
 function N(m,a){return new Promise(function(r){var id='c'+(++_n);_cb[id]=r;IDNative.call(id,m,JSON.stringify(a||{}))})}
@@ -185,8 +186,8 @@ function draw(){var V=document.getElementById('v');document.getElementById('rb')
 document.getElementById('ttl').textContent=t('app');document.getElementById('lg').textContent=ar?'English':'العربية';document.getElementById('ft').textContent=t('foot');
 var h='',v=st.view;
 if(st.busy){h='<div class="card" style="text-align:center"><div class="spin"></div><h1>'+t(st.busy)+'</h1><p class="mu">'+t('keep')+'</p></div>'}
-else if(v==='home'){h='<div class="card"><h1>'+t('hi')+'</h1><p class="mu">'+t('hid')+'</p></div>'+B(t('fix'),'start',1)+(APP?B(t('rset'),'rset')+B(t('adv'),'adv'):'')+(APP?'':'<div class="card stack"><label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="dm" style="width:auto" '+(DEMO?'checked':'')+'> <span>'+t('demoOn')+'</span></label>'+(DEMO?'<p class="mu">'+t('demoNote')+'</p><label for="sit" class="mu">'+t('sit')+'</label><select id="sit">'+[['auto','sAuto'],['over','sOver'],['line','sLine'],['full','sFull'],['down','sDown'],['ok','sOk']].map(function(o){return'<option value="'+o[0]+'"'+(SIT===o[0]?' selected':'')+'>'+t(o[1])+'</option>'}).join('')+'</select>':'')+'</div>')}
-else if(v==='wifi')h=prog(1)+'<h1>'+(APP&&st.phone&&st.phone.ssid?f('wnName',esc(st.phone.ssid)):t('wq'))+'</h1>'+(APP&&st.phone&&!st.phone.ssid?B(t('showName'),'loc'):'')+'<p class="mu">'+t('wqd')+'</p>'+B(t('wy'),'wy',1)+B(t('wn'),'wn',0);
+else if(v==='home'){h='<div class="card"><h1>'+t('hi')+'</h1><p class="mu">'+t('hid')+'</p></div>'+B(t('fix'),'start',1)+(APP?B(t('rset'),'rset')+(EXT?'':B(t('adv'),'adv')):'')+(APP?'':'<div class="card stack"><label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="dm" style="width:auto" '+(DEMO?'checked':'')+'> <span>'+t('demoOn')+'</span></label>'+(DEMO?'<p class="mu">'+t('demoNote')+'</p><label for="sit" class="mu">'+t('sit')+'</label><select id="sit">'+[['auto','sAuto'],['over','sOver'],['line','sLine'],['full','sFull'],['down','sDown'],['ok','sOk']].map(function(o){return'<option value="'+o[0]+'"'+(SIT===o[0]?' selected':'')+'>'+t(o[1])+'</option>'}).join('')+'</select>':'')+'</div>')}
+else if(v==='wifi')h=prog(1)+'<h1>'+(APP&&st.phone&&st.phone.ssid?f('wnName',esc(st.phone.ssid)):t('wq'))+'</h1>'+(APP&&st.phone&&!st.phone.ssid&&!st.phone.noSsid?B(t('showName'),'loc'):'')+'<p class="mu">'+t('wqd')+'</p>'+B(t('wy'),'wy',1)+B(t('wn'),'wn',0);
 else if(v==='join')h=prog(1)+'<div class="card"><p>'+(st.joinWhy?t(st.joinWhy)+' ':'')+t('wj')+'</p></div>'+B(t('wjb'),APP?'start':'wy',1);
 else if(v==='q1')h=prog(2)+'<h1>'+t('q1')+'</h1><p class="mu">'+t('q1d')+'</p>'+B(t('iNone'),'i:none')+B(t('iSlow'),'i:slow')+B(t('iDrop'),'i:drop')+B(t('iGame'),'i:game');
 else if(v==='plan')h=prog(2)+'<h1>'+t('pq')+'</h1><p class="mu">'+t('pqd')+'</p>'+[30,70,100,200].map(function(m){return B(m+' '+t('mbps'),'p:'+m)}).join('')+B(t('pUnk'),'p:0');
