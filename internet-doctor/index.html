@@ -42,7 +42,7 @@ function sget(k,d){try{var v=S&&S.getItem(k);return v==null?d:v}catch(e){return 
 function sset(k,v){try{S&&S.setItem(k,v)}catch(e){}}
 var ar=sget('idr_lang','en')==='ar',DEMO=true,SIT='auto';
 var APP=false;try{APP=!!(window.IDNative&&IDNative.isApp())}catch(e){}
-if(APP)DEMO=false;else if(!/claude\.ai|claudeusercontent|claude\.site/.test(location.hostname)&&location.protocol!=='file:')DEMO=false;
+if(APP)DEMO=false;else if(!/claude\.ai|claudeusercontent|claude\.site/.test(location.hostname))DEMO=false;
 var _cb={},_n=0;window.__idCb=function(id,v){var f=_cb[id];delete _cb[id];if(f)f(v)};
 function N(m,a){return new Promise(function(r){var id='c'+(++_n);_cb[id]=r;IDNative.call(id,m,JSON.stringify(a||{}))})}
 var T={
