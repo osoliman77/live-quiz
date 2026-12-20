@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Internet Doctor</title>
+<meta name="claude:search" content="A friendly step-by-step home internet troubleshooting agent in English and Egyptian Arabic. It checks the home Wi-Fi, measures real speed against the package, reads the router's connected devices and line status, and explains where the problem is with proof. Includes a labelled demo mode, a live monitor and a copyable report.">
+<style>
+:root{--bg:#f6f7f5;--card:#fff;--tx:#1d2420;--mu:#5d6862;--bd:#dfe3df;--ac:#0b6e4f;--ok:#e3f3ea;--okt:#0b5a3f;--wn:#fdf1d8;--wnt:#7a4b00;--er:#fbe4e2;--ert:#8c1d18;--ne:#eceeec;--net:#3b4540}
+@media(prefers-color-scheme:dark){:root{--bg:#141815;--card:#1d231f;--tx:#eef2ee;--mu:#9aa69f;--bd:#2f3832;--ac:#4cc79b;--ok:#17382b;--okt:#a6e8cd;--wn:#3d2f0e;--wnt:#f5d79a;--er:#411b19;--ert:#f6b8b4;--ne:#262d29;--net:#cdd6d1}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+main{max-width:520px;margin:0 auto;padding:16px;min-height:100vh;display:flex;flex-direction:column;gap:14px}
+h1{font-size:22px;line-height:1.35;margin:0 0 6px;font-weight:600}p{margin:0 0 8px}.mu{color:var(--mu);font-size:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px}.stack{display:flex;flex-direction:column;gap:10px}
+</style>
+</head>
+<body>
+<main>
+<style>header{display:flex;justify-content:space-between;align-items:center}header b{font-size:17px}
+button{font:inherit;cursor:pointer;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:14px;width:100%;font-weight:600;text-align:center}
+button.p{background:var(--ac);border-color:var(--ac);color:#fff}button.s{width:auto;padding:6px 12px;font-size:14px;font-weight:500}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+input,select{font:inherit;padding:12px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);width:100%}
+.bar{height:8px;background:var(--bd);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac)}
+.ban{border-radius:14px;padding:16px}.g{background:var(--ok);color:var(--okt)}.a{background:var(--wn);color:var(--wnt)}.r{background:var(--er);color:var(--ert)}.n{background:var(--ne);color:var(--net)}
+.row{display:flex;justify-content:space-between;gap:10px;font-size:15px;padding:4px 0;border-bottom:1px solid var(--bd)}.row:last-child{border:0}.row span:first-child{color:var(--mu)}
+.spin{width:44px;height:44px;border:5px solid var(--bd);border-top-color:var(--ac);border-radius:50%;animation:s 1s linear infinite;margin:18px auto}@keyframes s{to{transform:rotate(360deg)}}
+nav{display:flex;gap:6px;margin-top:auto}nav button{padding:10px 4px;font-size:13px}nav button[aria-current=true]{border-color:var(--ac);color:var(--ac)}
+ol{margin:0;padding-inline-start:22px}ol li{margin-bottom:6px}ul.pf{margin:0;padding-inline-start:20px}ul.pf li{margin-bottom:4px}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:8px;background:var(--wn);color:var(--wnt);font-weight:600}
+pre{white-space:pre-wrap;word-break:break-word;font-size:12px;margin:0}</style>
+<header><b id="ttl">Internet Doctor</b><button class="s" id="lg">العربية</button></header>
+<div id="v" class="stack" aria-live="polite"></div>
+<nav id="nv"></nav>
+<p class="mu" id="ft"></p>
+</main>
+<script>
+var S=null;try{S=window.localStorage}catch(e){}
+function sget(k,d){try{var v=S&&S.getItem(k);return v==null?d:v}catch(e){return d}}
+function sset(k,v){try{S&&S.setItem(k,v)}catch(e){}}
+var ar=sget('idr_lang','en')==='ar',DEMO=/claude\.ai|claudeusercontent|claude\.site/.test(location.hostname),SIT='auto';
+var T={
+en:{app:'Internet Doctor',home:'Home',mon:'Monitor',his:'History',hi:'Hi! Let us fix your internet together',hid:'No technical knowledge needed. I run the tests myself and ask one simple question at a time.',fix:'Fix my internet',
+demoOn:'Demo mode (simulated results)',demoNote:'This page here cannot reach your router or the internet, so results are simulated. Open the downloaded file in Chrome or Edge and untick demo for a real test.',sit:'Demo situation',
+sAuto:'Follow my answers',sOver:'Slow: too many devices at home',sLine:'Slow: the line itself is slow',sFull:'Slow complaint, line is fine',sDown:'No internet: line down',sOk:'Everything works',
+step:'Step',of:'of',wq:'Is your phone connected to your home Wi-Fi?',wqd:'I test through your Wi-Fi, so it must be the network of the home with the problem, not mobile data.',wy:'Yes, my home Wi-Fi',wn:'No, another network',wj:'Please connect to your home Wi-Fi, then tap below.',wjb:'I connected, continue',
+q1:'What is happening with your internet?',q1d:'Tap the closest answer.',iNone:'No internet at all',iSlow:'It is slow',iDrop:'It keeps disconnecting',iGame:'Games or video calls lag',
+pq:'What speed is your internet package?',pqd:'It is on your bill or in your provider app. I compare your real speed with it.',mbps:'Mbps',pUnk:"I don't know",
+chk:'Testing your home internet…',re:'It failed, testing once more to be sure…',spd:'Measuring your real speed…',rd:'Reading your router…',keep:'Please keep this page open. You do not need to do anything.',
+rq:'Let me look inside your router',rqd:'With the router admin login I can see how many devices are connected and what the line gives. Nothing is changed.',ru:'Router username',rp:'Router password',rw:'Usually on a sticker under the router. It is not your Wi-Fi password, and it is never sent anywhere.',rr:'Remember on this phone (encrypted)',rb:'Check my router',rskip:'Skip this step',
+rLive:'A web page cannot reach your router. The Internet Doctor app can. You can open the router page yourself to look:',rOpen:'Open router page (192.168.1.1)',rCont:'Continue without the router',
+lq:'Look at your router. Is any light red?',lqd:'The router is the box with small lights. A red light, often labelled LOS, means a line problem.',lRed:'Yes, a red light',lNo:'No red light',ns:'I am not sure',
+rs:'Let us restart the router once',rs1:'Unplug the router power cable.',rs2:'Wait 30 seconds.',rs3:'Plug it back in and wait until the lights settle.',rsw:'Do not press the small reset hole, and do not touch the fibre cable.',rsb:'Done, test again',
+checked:'What I checked for you',stats:'What your router shows',now:'What to do now',sure:'I am confident about this.',notsure:'This is my best judgement, not a confirmed fault.',
+pHome:'Tested on your home Wi-Fi',pSites:'Internet test sites answered in {0} ms',pFail:'Internet test sites did not answer, twice',pSpeedPlan:'Your real speed now: {0} Mbps of your {1} Mbps package ({2}%)',pSpeed:'Your real speed now: {0} Mbps',pSpeedFail:'The speed test could not run',pSync:'Your router receives {0} Mbps from the line',pDev:'{0} devices are connected to your router right now',pWeak:'{0} of them have a weak Wi-Fi signal',pSig:'This phone signal: {0} dBm ({1})',sigWeak:'weak',sigOk:'good',pLineDown:'Your router reports no signal from the provider',pRestartNo:'Restarting the router did not help',pRestartYes:'Restarting the router fixed it',pRed:'You saw a red light on the router',pNoRouter:'Router not checked',
+devAll:'Connected devices',devWifi:'On Wi-Fi',devLan:'On cable',devWeak:'Weak signal',top:'Using the most right now',lineSt:'Line status',up:'Up',down:'Down',sync:'Line speed into router',upt:'Router running for',
+vOver:'Your line is fine. Your home Wi-Fi is overloaded',vWeak:'Your line is fine. Your Wi-Fi signal here is weak',vLineSlow:'Your line itself is slow',vFull:'Your line gives full speed right now',vLow:'Speed is low and your home looks fine',vUnknown:'I could not pin down the slowness yet',vOk:'Your internet works now',vDown:'The problem is on the line, not in your home',vOut:'The problem looks outside your home',vUnk:'This device cannot reach the internet',vFixed:'Fixed: the restart solved it',
+aOver:['Pause big downloads, updates and 4K video on the devices listed above.','Disconnect devices you are not using (old phones, smart plugs, guests).','Use the internet closer to the router, or on 5 GHz if your router has it.'],
+aWeak:['Move closer to the router, or remove walls and metal between you.','If your router has a 5 GHz network, use it near the router.','If one room is always weak, a mesh or extender helps.'],
+aLine:['You cannot fix this at home. Send the report: it shows the router receives less than your package.'],aLow:['Send the report so support can check the line. My tests are included.','Meanwhile, test again with fewer devices connected.'],
+aFull:['Nothing is wrong right now. If it gets slow at certain times, turn on Monitor and I will record it as proof.'],aUnknown:['Turn on Monitor. I will measure while you use the internet and catch the slowness.'],aOk:['Nothing. If it happens again, open me and I will test again.'],aDown:['Restarting will not help here. Send the report to support: my tests show the line is down.'],aOut:['You have done everything at home. Send the report to support with my tests.'],aUnk:['Check this phone is on your home Wi-Fi, then test again.'],
+retest:'I did it, test again',report:'Create the report',monBtn:'Turn on Monitor',over:'Start over',copy:'Copy report',copied:'Copied',repHead:'Report for support (copy and send)',
+mi:'Live monitor',mid:'Checks every 30 seconds while this page is open. Three failed checks in a row open a suspected outage. Browsers may slow down background tabs.',ms:'Start monitoring',mx:'Stop monitoring',mn:'Not running',mr:'Running',last:'Last check',lat:'Median time',okc:'Successful checks',failc:'Failed in a row',hn:'No incidents yet.',inc:'Suspected outage',dur:'Duration',open:'ongoing',clr:'Clear history',
+seeDev:'See the devices',foot:'Prototype concept, not an official e& product. Latency is web request timing, not ping. Live speed uses Cloudflare\'s public speed test.',sim:'Simulated'},
+ar:{app:'دكتور الإنترنت',home:'الرئيسية',mon:'المراقبة',his:'السجل',hi:'أهلًا! تعالى نصلّح الإنترنت سوا',hid:'مش محتاج تفهم في التقنية. أنا بعمل الاختبارات بنفسي وبسأل سؤال بسيط واحد كل مرة.',fix:'صلّح الإنترنت عندي',
+demoOn:'وضع تجريبي (نتايج متمثّلة)',demoNote:'الصفحة دي هنا مش بتوصل للراوتر ولا للإنترنت، فالنتايج متمثّلة. افتح الملف اللي نزلته في كروم أو إيدج وشيل علامة التجريبي عشان اختبار حقيقي.',sit:'الحالة التجريبية',
+sAuto:'حسب إجاباتي',sOver:'بطيء: أجهزة كتير في البيت',sLine:'بطيء: الخط نفسه بطيء',sFull:'شكوى بطء والخط سليم',sDown:'مفيش إنترنت: الخط واقع',sOk:'كله شغال',
+step:'خطوة',of:'من',wq:'موبايلك متصل بواي فاي البيت؟',wqd:'أنا بختبر من خلال الواي فاي، فلازم تكون شبكة البيت اللي فيه المشكلة، مش باقة الموبايل.',wy:'أيوه، واي فاي البيت',wn:'لأ، شبكة تانية',wj:'اتصل بواي فاي البيت، وبعدين دوس تحت.',wjb:'اتصلت، كمّل',
+q1:'إيه اللي بيحصل في الإنترنت عندك؟',q1d:'اختار أقرب إجابة.',iNone:'مفيش إنترنت خالص',iSlow:'بطيء',iDrop:'بيفصل ويرجع',iGame:'الألعاب أو مكالمات الفيديو بتقطّع',
+pq:'سرعة باقة الإنترنت عندك كام؟',pqd:'مكتوبة في الفاتورة أو في تطبيق الشركة. هقارن سرعتك الحقيقية بيها.',mbps:'ميجا',pUnk:'مش عارف',
+chk:'بختبر إنترنت البيت…',re:'فشل، بختبر مرة كمان عشان أتأكد…',spd:'بقيس سرعتك الحقيقية…',rd:'بقرا الراوتر…',keep:'سيب الصفحة مفتوحة. مش محتاج تعمل أي حاجة.',
+rq:'خليني أبص جوه الراوتر',rqd:'ببيانات دخول الراوتر أقدر أشوف عدد الأجهزة المتصلة والخط بيدي كام. مش هغير أي حاجة.',ru:'اسم مستخدم الراوتر',rp:'كلمة سر الراوتر',rw:'غالبًا على ملصق تحت الراوتر. دي مش كلمة سر الواي فاي، ومابتتبعتش لأي حد.',rr:'افتكره على الموبايل ده (متشفّر)',rb:'افحص الراوتر',rskip:'تخطّى الخطوة دي',
+rLive:'صفحة الويب ماتقدرش توصل للراوتر، لكن تطبيق دكتور الإنترنت يقدر. تقدر تفتح صفحة الراوتر بنفسك:',rOpen:'افتح صفحة الراوتر (192.168.1.1)',rCont:'كمّل من غير الراوتر',
+lq:'بُص على الراوتر. في أي لمبة حمرا؟',lqd:'الراوتر هو الصندوق اللي فيه لمبات صغيرة. اللمبة الحمرا، وغالبًا مكتوب جنبها LOS، معناها مشكلة في الخط.',lRed:'أيوه، في لمبة حمرا',lNo:'لأ، مفيش لمبة حمرا',ns:'مش متأكد',
+rs:'تعالى نعيد تشغيل الراوتر مرة واحدة',rs1:'افصل كابل كهربا الراوتر.',rs2:'استنى 30 ثانية.',rs3:'وصّله تاني واستنى لحد ما اللمبات تستقر.',rsw:'ماتدوسش على خرم الريسيت الصغير، وماتلمسش كابل الفايبر.',rsb:'خلصت، اختبر تاني',
+checked:'اللي فحصته عشانك',stats:'اللي الراوتر بيقوله',now:'تعمل إيه دلوقتي',sure:'أنا متأكد من النتيجة دي.',notsure:'ده أفضل تقدير عندي، مش عطل مؤكد.',
+pHome:'الاختبار اتعمل على واي فاي البيت',pSites:'مواقع الاختبار ردت في {0} مللي ثانية',pFail:'مواقع الاختبار ماردتش، مرتين',pSpeedPlan:'سرعتك الحقيقية دلوقتي: {0} ميجا من باقة {1} ميجا ({2}%)',pSpeed:'سرعتك الحقيقية دلوقتي: {0} ميجا',pSpeedFail:'اختبار السرعة ماقدرش يشتغل',pSync:'الراوتر بيستقبل {0} ميجا من الخط',pDev:'{0} جهاز متصلين بالراوتر دلوقتي',pWeak:'{0} منهم إشارتهم ضعيفة',pSig:'إشارة الموبايل ده: {0} dBm ({1})',sigWeak:'ضعيفة',sigOk:'كويسة',pLineDown:'الراوتر بيقول إن مفيش إشارة من الشركة',pRestartNo:'إعادة تشغيل الراوتر ماحلتش المشكلة',pRestartYes:'إعادة تشغيل الراوتر حلت المشكلة',pRed:'شفت لمبة حمرا على الراوتر',pNoRouter:'الراوتر ماتفحصش',
+devAll:'الأجهزة المتصلة',devWifi:'على الواي فاي',devLan:'على الكابل',devWeak:'إشارتها ضعيفة',top:'الأكتر استخدامًا دلوقتي',lineSt:'حالة الخط',up:'شغال',down:'واقع',sync:'سرعة الخط للراوتر',upt:'الراوتر شغال من',
+vOver:'الخط سليم. واي فاي البيت عليه ضغط كبير',vWeak:'الخط سليم. إشارة الواي فاي هنا ضعيفة',vLineSlow:'الخط نفسه بطيء',vFull:'الخط بيديك السرعة كاملة دلوقتي',vLow:'السرعة قليلة والبيت باين سليم',vUnknown:'لسه ماحددتش سبب البطء',vOk:'الإنترنت شغال دلوقتي',vDown:'المشكلة في الخط، مش في البيت',vOut:'المشكلة باينة برّه البيت',vUnk:'الجهاز ده مش واصل للإنترنت',vFixed:'اتحلت: إعادة التشغيل حلت المشكلة',
+aOver:['أوقف التحميلات الكبيرة والتحديثات والفيديو 4K على الأجهزة اللي فوق.','افصل الأجهزة اللي مش مستخدمها (موبايلات قديمة، فيشة ذكية، ضيوف).','استخدم الإنترنت قريب من الراوتر، أو على 5 جيجا لو الراوتر فيه.'],
+aWeak:['قرّب من الراوتر، أو شيل الحيطان والمعادن اللي بينكم.','لو الراوتر فيه شبكة 5 جيجا، استخدمها وإنت قريب منه.','لو أوضة معينة دايمًا ضعيفة، جهاز مقوّي أو Mesh هيفرق.'],
+aLine:['ماتقدرش تصلح ده في البيت. ابعت البلاغ: بيثبت إن الراوتر بيستقبل أقل من باقتك.'],aLow:['ابعت البلاغ عشان الدعم يفحص الخط. اختباراتي مرفقة.','وفي الوقت ده، اختبر تاني والأجهزة المتصلة أقل.'],
+aFull:['مفيش مشكلة دلوقتي. لو بقى بطيء في أوقات معينة، شغّل المراقبة وأنا هسجله كدليل.'],aUnknown:['شغّل المراقبة. هقيس وإنت بتستخدم الإنترنت وأرصد البطء.'],aOk:['ولا حاجة. لو حصلت تاني، افتحني وأنا هختبر تاني.'],aDown:['إعادة التشغيل مش هتفيد هنا. ابعت البلاغ للدعم: اختباراتي بتوضح إن الخط واقع.'],aOut:['إنت عملت كل اللي في البيت. ابعت البلاغ للدعم باختباراتي.'],aUnk:['اتأكد إن الموبايل على واي فاي البيت، واختبر تاني.'],
+retest:'عملت كده، اختبر تاني',report:'اعمل البلاغ',monBtn:'شغّل المراقبة',over:'ابدأ من الأول',copy:'انسخ البلاغ',copied:'اتنسخ',repHead:'بلاغ للدعم (انسخه وابعته)',
+mi:'المراقبة المباشرة',mid:'بتفحص كل 30 ثانية طول ما الصفحة مفتوحة. تلات فحوصات فاشلة ورا بعض بيفتحوا اشتباه انقطاع. المتصفح ممكن يبطّئ الصفحات في الخلفية.',ms:'ابدأ المراقبة',mx:'أوقف المراقبة',mn:'متوقفة',mr:'شغالة',last:'آخر فحص',lat:'متوسط الزمن',okc:'فحوصات ناجحة',failc:'فاشلة ورا بعض',hn:'مفيش حوادث لسه.',inc:'اشتباه انقطاع',dur:'المدة',open:'مستمر',clr:'امسح السجل',
+seeDev:'شوف الأجهزة',foot:'فكرة تجريبية، مش منتج رسمي لـ e&. الزمن هو زمن طلبات ويب مش ping. اختبار السرعة الحقيقي بيستخدم اختبار Cloudflare العام.',sim:'متمثّل'}};
+function t(k){return T[ar?'ar':'en'][k]}
+function f(k){var a=arguments,s=t(k);return s.replace(/\{(\d)\}/g,function(_,i){return a[+i+1]})}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var DEMOS={over:{ok:true,ms:140,speedShare:0.13,speedDef:9.2,devices:17,lan:3,weak:4,top:[['Living-room TV','4K streaming'],['Laptop','Windows update 6 GB'],['PlayStation','Game download']],syncShare:1.02,syncDef:71.5,line:'up',rssi:-71,uptime:'12 d'},
+line:{ok:true,ms:90,speedShare:0.29,speedDef:21,devices:5,lan:1,weak:0,top:[],syncShare:0.34,syncDef:24,line:'up',rssi:-52,uptime:'3 d'},
+full:{ok:true,ms:45,speedShare:0.95,speedDef:66,devices:5,lan:1,weak:0,top:[],syncShare:1.02,syncDef:71.5,line:'up',rssi:-50,uptime:'20 d'},
+down:{ok:false,ms:null,speedShare:null,devices:5,lan:1,weak:0,top:[],syncShare:0,syncDef:0,line:'down',rssi:-52,uptime:'2 h'},
+ok:{ok:true,ms:50,speedShare:0.9,speedDef:60,devices:6,lan:1,weak:0,top:[],syncShare:1,syncDef:70,line:'up',rssi:-55,uptime:'9 d'}};
+function demoKey(){if(SIT!=='auto')return SIT;var i=st.issue;return i==='none'?'down':(i==='slow'||i==='game')?'over':'ok'}
+var TARGETS=['https://connectivitycheck.gstatic.com/generate_204','https://cp.cloudflare.com/generate_204'];
+function probe(u){var c=new AbortController(),t0=performance.now(),to=setTimeout(function(){c.abort()},5000);
+return fetch(u+'?t='+Date.now(),{mode:'no-cors',cache:'no-store',signal:c.signal}).then(function(){clearTimeout(to);return{ok:true,ms:Math.round(performance.now()-t0)}}).catch(function(){clearTimeout(to);return{ok:false,ms:null}})}
+function delay(ms){return new Promise(function(r){setTimeout(r,ms)})}
+function test(){if(DEMO){var d=DEMOS[demoKey()];var fixed=st.restarted&&demoKey()==='ok';return delay(1300).then(function(){return{ok:d.ok||fixed,ms:d.ms}})}
+return Promise.all(TARGETS.map(probe)).then(function(r){var okn=r.filter(function(x){return x.ok}).length,ms=r.filter(function(x){return x.ok}).map(function(x){return x.ms});return{ok:okn===2,partial:okn===1,ms:ms.length?Math.round(ms.reduce(function(a,b){return a+b},0)/ms.length):null}})}
+function speedTest(){if(DEMO){var d=DEMOS[demoKey()];return delay(1800).then(function(){return st.plan?+(st.plan*d.speedShare).toFixed(1):d.speedDef})}
+var c=new AbortController(),t0=performance.now(),n=0,stop=setTimeout(function(){c.abort()},10000);
+return fetch('https://speed.cloudflare.com/__down?bytes=25000000&t='+Date.now(),{cache:'no-store',signal:c.signal}).then(function(r){var rd=r.body.getReader();
+function pump(){return rd.read().then(function(x){if(x.done)return;n+=x.value.length;return pump()})}return pump()}).catch(function(){}).then(function(){clearTimeout(stop);var s=(performance.now()-t0)/1000;return n>500000&&s>0?+(n*8/s/1e6).toFixed(1):null})}
+var st={view:'home',hist:[]};try{st.hist=JSON.parse(sget('idr_hist','[]'))}catch(e){st.hist=[]}
+function reset(){var h=st.hist,m=st.monT,c=st.cnt;st={view:'wifi',hist:h,monT:m,cnt:c,issue:null,plan:null,test:null,retest:null,router:null,speed:null,speedDone:false,light:null,restarted:false,after:null,busy:null}}
+function prog(n){return'<div class="bar" aria-hidden="true"><i style="width:'+Math.round(n/6*100)+'%"></i></div><p class="mu">'+t('step')+' '+n+' '+t('of')+' 6</p>'}
+function B(l,a,p){return'<button class="'+(p?'p':'')+'" data-a="'+a+'">'+l+'</button>'}
+function latest(){return st.after||st.retest||st.test}
+function failing(){var l=latest();return l&&!l.ok}
+function slowIssue(){return st.issue==='slow'||st.issue==='game'}
+function devList(n,lan,weak){var names=['Living-room TV','Laptop','PlayStation','Mother phone','Father phone','Tablet','Kids phone','Smart TV bedroom','Printer','Smart plug','Camera','Old phone','Guest phone','Echo speaker','Desktop PC','Router extender','Watch','Kindle','Air conditioner'];var o=[];for(var i=0;i<n;i++)o.push({name:names[i%names.length],link:i<lan?'LAN':(i>=n-weak?'Wi-Fi weak':'Wi-Fi'),ip:'192.168.1.'+(100+i)});return o}
+function routerData(){if(!st.router)return null;var d=DEMOS[demoKey()];return{list:devList(d.devices,d.lan,d.weak),devices:d.devices,lan:d.lan,weak:d.weak,top:d.top,line:d.line,sync:st.plan?+(st.plan*d.syncShare).toFixed(1):d.syncDef,rssi:d.rssi,uptime:d.uptime}}
+function verdict(){var R=routerData(),l=latest(),P=[],key,acts,lvl,sure=true;
+P.push(t('pHome'));
+if(l&&l.ok)P.push(f('pSites',l.ms));else if(l)P.push(t('pFail'));
+if(st.light==='red')P.push(t('pRed'));
+if(st.restarted&&st.after)P.push(st.after.ok?t('pRestartYes'):t('pRestartNo'));
+if(R){if(R.line==='down')P.push(t('pLineDown'));else P.push(f('pSync',R.sync));P.push(f('pDev',R.devices));if(R.weak)P.push(f('pWeak',R.weak));P.push(f('pSig',R.rssi,R.rssi<-70?t('sigWeak'):t('sigOk')))}else P.push(t('pNoRouter'));
+if(slowIssue()&&!failing()){if(st.speed!=null&&st.plan)P.push(f('pSpeedPlan',st.speed,st.plan,Math.round(st.speed/st.plan*100)));else if(st.speed!=null)P.push(f('pSpeed',st.speed));else P.push(t('pSpeedFail'));
+var share=st.speed!=null&&st.plan?st.speed/st.plan:null,lineSlow=R&&st.plan&&R.sync<st.plan*0.7,crowded=R&&(R.devices>=15||R.weak>=3),weak=R&&R.rssi<-70;
+if(lineSlow){key='vLineSlow';acts='aLine';lvl='r'}else if(crowded){key='vOver';acts='aOver';lvl='a'}else if(weak){key='vWeak';acts='aWeak';lvl='a'}
+else if(share!=null&&share>=0.7){key='vFull';acts='aFull';lvl='g'}else if(share!=null&&share<0.5){key='vLow';acts='aLow';lvl='r';sure=false}else{key='vUnknown';acts='aUnknown';lvl='n';sure=false}}
+else if(R&&R.line==='down'){key='vDown';acts='aDown';lvl='r'}
+else if(failing()&&st.light==='red'){key='vDown';acts='aDown';lvl='r';sure=false}
+else if(failing()&&st.restarted){key='vOut';acts='aOut';lvl='r';sure=false}
+else if(failing()){key='vUnk';acts='aUnk';lvl='n';sure=false}
+else if(st.restarted&&st.after&&st.after.ok){key='vFixed';acts='aOk';lvl='g'}
+else{key='vOk';acts=st.issue==='drop'?'aFull':'aOk';lvl='g'}
+if(DEMO)P=P.map(function(p){return p+' ['+t('sim')+']'});return{key:key,acts:acts,lvl:lvl,sure:sure,proofs:P,R:R}}
+function next(){if(!st.issue)return'q1';if(slowIssue()&&st.plan===null&&!st.planAsked)return'plan';if(!st.test)return'run';if(!st.test.ok&&!st.retest)return'rerun';
+var problem=failing()||slowIssue()||st.issue==='drop';if(problem&&st.router===null)return'router';
+if(slowIssue()&&!failing()&&!st.speedDone)return'speed';
+if(failing()){var R=routerData();if(R&&R.line==='down')return'result';if(!st.light)return'light';if(st.light==='red')return'result';if(!st.restarted)return'restart';if(!st.after)return'rerun2'}
+return'result'}
+function go(){var n=next();
+if(n==='run'||n==='rerun'||n==='rerun2'){st.busy=n==='rerun'?'re':'chk';draw();(n==='rerun'?delay(DEMO?600:4000):delay(0)).then(test).then(function(r){if(n==='run')st.test=r;else if(n==='rerun')st.retest=r;else st.after=r;st.busy=null;go()});return}
+if(n==='speed'){st.busy='spd';draw();speedTest().then(function(s){st.speed=s;st.speedDone=true;st.busy=null;go()});return}
+if(n==='result')logIncident();
+st.view=n;draw()}
+function logIncident(){var v=verdict();if(v.lvl==='r'){st.hist.push({start:Date.now(),end:null,key:v.key,demo:DEMO});sset('idr_hist',JSON.stringify(st.hist.slice(-50)))}}
+function report(){var v=verdict(),L=['Internet Doctor report'+(DEMO?' (DEMO, simulated)':''),'Time: '+new Date().toISOString(),'Complaint: '+st.issue+(st.plan?' | package '+st.plan+' Mbps':''),'Result: '+T.en[v.key]+(v.sure?'':' (not confirmed)')];
+v.proofs.forEach(function(p){L.push('- '+p)});L.push('Latency is web request timing, not ICMP ping.');return L.join('\n')}
+function resultView(){var v=verdict(),R=v.R,h=prog(6)+(DEMO?'<div class="ban a"><b>'+t('demoOn')+'</b><p>'+t('demoNote')+'</p></div>':'')+'<div class="ban '+v.lvl+'"><h1>'+t(v.key)+'</h1><p>'+(v.sure?t('sure'):t('notsure'))+'</p></div>';
+h+='<div class="card"><b>'+t('checked')+'</b><ul class="pf">'+v.proofs.map(function(p){return'<li>'+esc(p)+'</li>'}).join('')+'</ul></div>';
+if(R){h+='<div class="card"><b>'+t('stats')+'</b>'+(DEMO?' <span class="tag">'+t('sim')+'</span>':'')+'<div class="row"><span>'+t('devAll')+'</span><span>'+R.devices+'</span></div><div class="row"><span>'+t('devWifi')+'</span><span>'+(R.devices-R.lan)+'</span></div><div class="row"><span>'+t('devLan')+'</span><span>'+R.lan+'</span></div><div class="row"><span>'+t('devWeak')+'</span><span>'+R.weak+'</span></div><div class="row"><span>'+t('lineSt')+'</span><span>'+(R.line==='up'?t('up'):t('down'))+'</span></div>'+(R.line==='up'?'<div class="row"><span>'+t('sync')+'</span><span>'+R.sync+' Mbps</span></div>':'')+'<div class="row"><span>'+t('upt')+'</span><span>'+R.uptime+'</span></div>';
+h+='<details style="margin-top:8px"><summary>'+t('seeDev')+' ('+R.devices+')</summary>'+R.list.map(function(x){return'<div class="row"><span>'+esc(x.name)+'</span><span>'+esc(x.link)+' · '+x.ip+'</span></div>'}).join('')+'</details>';
+if(R.top.length)h+='<p class="mu" style="margin:10px 0 4px">'+t('top')+'</p>'+R.top.map(function(x){return'<div class="row"><span>'+esc(x[0])+'</span><span>'+esc(x[1])+'</span></div>'}).join('');h+='</div>'}
+h+='<div class="card"><b>'+t('now')+'</b><ol>'+t(v.acts).map(function(a){return'<li>'+a+'</li>'}).join('')+'</ol></div>';
+if(v.acts==='aOver'||v.acts==='aWeak')h+=B(t('retest'),'again',1);
+if(v.acts==='aLine'||v.acts==='aLow'||v.acts==='aDown'||v.acts==='aOut')h+=B(t('report'),'rep',1);
+if(v.acts==='aFull'||v.acts==='aUnknown')h+=B(t('monBtn'),'tomon',1);
+return h+B(t('over'),'home',0)}
+function draw(){var V=document.getElementById('v');document.documentElement.lang=ar?'ar':'en';document.documentElement.dir=ar?'rtl':'ltr';
+document.getElementById('ttl').textContent=t('app');document.getElementById('lg').textContent=ar?'English':'العربية';document.getElementById('ft').textContent=t('foot');
+var h='',v=st.view;
+if(st.busy){h='<div class="card" style="text-align:center"><div class="spin"></div><h1>'+t(st.busy)+'</h1><p class="mu">'+t('keep')+'</p></div>'}
+else if(v==='home'){h='<div class="card"><h1>'+t('hi')+'</h1><p class="mu">'+t('hid')+'</p></div>'+B(t('fix'),'start',1)+'<div class="card stack"><label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="dm" style="width:auto" '+(DEMO?'checked':'')+'> <span>'+t('demoOn')+'</span></label>'+(DEMO?'<p class="mu">'+t('demoNote')+'</p><label for="sit" class="mu">'+t('sit')+'</label><select id="sit">'+[['auto','sAuto'],['over','sOver'],['line','sLine'],['full','sFull'],['down','sDown'],['ok','sOk']].map(function(o){return'<option value="'+o[0]+'"'+(SIT===o[0]?' selected':'')+'>'+t(o[1])+'</option>'}).join('')+'</select>':'')+'</div>'}
+else if(v==='wifi')h=prog(1)+'<h1>'+t('wq')+'</h1><p class="mu">'+t('wqd')+'</p>'+B(t('wy'),'wy',1)+B(t('wn'),'wn',0);
+else if(v==='join')h=prog(1)+'<div class="card"><p>'+t('wj')+'</p></div>'+B(t('wjb'),'wy',1);
+else if(v==='q1')h=prog(2)+'<h1>'+t('q1')+'</h1><p class="mu">'+t('q1d')+'</p>'+B(t('iNone'),'i:none')+B(t('iSlow'),'i:slow')+B(t('iDrop'),'i:drop')+B(t('iGame'),'i:game');
+else if(v==='plan')h=prog(2)+'<h1>'+t('pq')+'</h1><p class="mu">'+t('pqd')+'</p>'+[30,70,100,200].map(function(m){return B(m+' '+t('mbps'),'p:'+m)}).join('')+B(t('pUnk'),'p:0');
+else if(v==='router'){h=prog(4)+'<h1>'+t('rq')+'</h1><p class="mu">'+t('rqd')+'</p>';
+ if(DEMO)h+='<div class="card stack"><label for="ru" class="mu">'+t('ru')+'</label><input id="ru" value="admin" autocomplete="off"><label for="rp" class="mu">'+t('rp')+'</label><input id="rp" type="password" autocomplete="off"><p class="mu">'+t('rw')+'</p><label style="display:flex;gap:10px;align-items:center"><input type="checkbox" checked style="width:auto"> '+t('rr')+'</label></div>'+B(t('rb'),'rlogin',1)+B(t('rskip'),'rskip');
+ else h+='<div class="card"><p>'+t('rLive')+'</p><p><a href="http://192.168.1.1/">'+t('rOpen')+'</a></p></div>'+B(t('rCont'),'rskip',1)}
+else if(v==='light')h=prog(5)+'<h1>'+t('lq')+'</h1><p class="mu">'+t('lqd')+'</p>'+B(t('lRed'),'l:red')+B(t('lNo'),'l:no')+B(t('ns'),'l:ns');
+else if(v==='restart')h=prog(5)+'<h1>'+t('rs')+'</h1><div class="card"><ol><li>'+t('rs1')+'</li><li>'+t('rs2')+'</li><li>'+t('rs3')+'</li></ol></div><p class="mu">'+t('rsw')+'</p>'+B(t('rsb'),'rdone',1);
+else if(v==='result')h=resultView();
+else if(v==='rep')h='<h1>'+t('repHead')+'</h1><div class="card"><pre>'+esc(report())+'</pre></div>'+B(t('copy'),'copy',1)+B(t('over'),'home');
+else if(v==='mon'){var m=st.mon,run=!!st.monT,c=st.cnt||{ok:0,fail:0,ms:[]},md=c.ms.slice().sort(function(a,b){return a-b})[Math.floor(c.ms.length/2)];
+ h='<div class="card"><h1>'+t('mi')+'</h1><p class="mu">'+t('mid')+'</p>'+(DEMO?'<span class="tag">'+t('sim')+'</span>':'')+'<div class="row"><span>'+(run?t('mr'):t('mn'))+'</span><span></span></div><div class="row"><span>'+t('last')+'</span><span>'+(m?new Date(m).toLocaleTimeString():'-')+'</span></div><div class="row"><span>'+t('lat')+'</span><span>'+(md!=null?md+' ms':'-')+'</span></div><div class="row"><span>'+t('okc')+'</span><span>'+c.ok+'</span></div><div class="row"><span>'+t('failc')+'</span><span>'+c.fail+'</span></div></div>'+B(run?t('mx'):t('ms'),'montog',1)}
+else if(v==='his'){var hs=st.hist.slice().reverse();h='<h1>'+t('his')+'</h1>'+(hs.length?hs.map(function(i){return'<div class="card"><b>'+esc(T[ar?'ar':'en'][i.key]||t('inc'))+'</b>'+(i.demo?' <span class="tag">'+t('sim')+'</span>':'')+'<div class="row"><span>'+new Date(i.start).toLocaleString()+'</span><span></span></div></div>'}).join('')+B(t('clr'),'clr'):'<p class="mu">'+t('hn')+'</p>')}
+V.innerHTML=h;
+var nv=document.getElementById('nv');nv.innerHTML='';[['home','home'],['mon','mon'],['his','his']].forEach(function(x){var b=document.createElement('button');b.textContent=t(x[1]);b.setAttribute('aria-current',String(x[0]==='home'?['mon','his'].indexOf(v)<0:v===x[0]));b.onclick=function(){if(x[0]==='home'){st.busy=null;st.view='home'}else st.view=x[0];draw()};nv.appendChild(b)});
+V.querySelectorAll('[data-a]').forEach(function(b){b.onclick=function(){act(b.getAttribute('data-a'))}});
+var dm=document.getElementById('dm');if(dm)dm.onchange=function(){DEMO=dm.checked;draw()};var si=document.getElementById('sit');if(si)si.onchange=function(){SIT=si.value}}
+function act(a){
+if(a==='start'){reset();draw()}else if(a==='wy'){st.view='q1';draw()}else if(a==='wn'){st.view='join';draw()}
+else if(a.indexOf('i:')===0){st.issue=a.slice(2);go()}
+else if(a.indexOf('p:')===0){var m=+a.slice(2);st.plan=m||null;st.planAsked=true;go()}
+else if(a==='rlogin'){var p=document.getElementById('rp');if(p)p.value='';st.busy='rd';draw();delay(1200).then(function(){st.router=true;st.busy=null;go()})}
+else if(a==='rskip'){st.router=false;go()}
+else if(a.indexOf('l:')===0){st.light=a.slice(2);go()}
+else if(a==='rdone'){st.restarted=true;go()}
+else if(a==='again'){var keep={issue:st.issue,plan:st.plan,planAsked:true,router:st.router};reset();Object.assign(st,keep);if(DEMO&&SIT==='auto')SIT='ok';go()}
+else if(a==='rep'){st.view='rep';draw()}
+else if(a==='copy'){var tx=report(),b=document.querySelector('[data-a=copy]');(navigator.clipboard?navigator.clipboard.writeText(tx):Promise.reject()).then(function(){b.textContent=t('copied')}).catch(function(){var r=document.createRange();r.selectNode(document.querySelector('pre'));var s=getSelection();s.removeAllRanges();s.addRange(r)})}
+else if(a==='tomon'){st.view='mon';if(!st.monT)act('montog');else draw()}
+else if(a==='home'){st.view='home';st.busy=null;draw()}
+else if(a==='montog'){if(st.monT){clearInterval(st.monT);st.monT=null}else{st.cnt={ok:0,fail:0,ms:[]};st.okRun=0;monCycle();st.monT=setInterval(monCycle,30000)}draw()}
+else if(a==='clr'){st.hist=[];sset('idr_hist','[]');draw()}}
+function monCycle(){(DEMO?delay(300).then(function(){return{ok:true,ms:40+Math.round(Math.random()*60)}}):test()).then(function(r){st.mon=Date.now();var c=st.cnt;
+if(r.ok){c.ok++;c.ms.push(r.ms);c.ms=c.ms.slice(-40);st.okRun=(st.okRun||0)+1;if(st.okRun>=2){if(st.openInc){st.openInc.end=Date.now();st.openInc=null}c.fail=0}}
+else{st.okRun=0;c.fail++;if(c.fail>=3&&!st.openInc){st.openInc={start:Date.now(),end:null,key:'inc',demo:DEMO};st.hist.push(st.openInc);sset('idr_hist',JSON.stringify(st.hist.slice(-50)))}}
+if(st.view==='mon')draw()})}
+document.getElementById('lg').onclick=function(){ar=!ar;sset('idr_lang',ar?'ar':'en');draw()};
+draw();
+</script>
+</body>
+</html>
